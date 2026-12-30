@@ -40,7 +40,7 @@ flight.textContent='Fly around'
 modes.append(viewpoint,flight)
 find('.hint').before(modes)
 const material=new THREE.ShaderMaterial({
- uniforms:{size:{value:32},ice:{value:0},eye:{value:new THREE.Vector3()}},
+ uniforms:{size:{value:32},ice:{value:0},eye:{value:new THREE.Vector3()},lightPhase:{value:1}},
  vertexShader:`
   varying vec3 p;
   varying vec3 n;
@@ -59,6 +59,7 @@ const material=new THREE.ShaderMaterial({
   uniform float size;
   uniform float ice;
   uniform vec3 eye;
+  uniform float lightPhase;
   float hash(vec2 p){
     vec3 p3=fract(p.xyx*.1031);
     p3+=dot(p3,p3.yzx+33.33);
@@ -90,10 +91,25 @@ const material=new THREE.ShaderMaterial({
     float edge=smoothstep(.375,.5,max(abs(p.x),abs(p.z))/size);
     col=mix(col,vec3(.61,.8,.98),fog);
     col=mix(col,vec3(.82,.914,1.),edge);
+    if(lightPhase<1.){
+      float crest=smoothstep(4.2,7.7,p.y+.7*fissure);
+      float glow=smoothstep(.1,.85,light)*(.10+.9*crest);
+      vec3 blue=mix(vec3(.025,.08,.17),vec3(.32,.58,.87),snow);
+      vec3 frost=mix(blue*(.43+.68*light+.4*grit+.24*fissure),
+                     mix(vec3(.95,.48,.28),vec3(1.2,.85,.61),snow),glow);
+      frost+=vec3(.06,.12,.18)*smoothstep(3.,7.,p.y)*light;
+      frost=mix(frost,vec3(.4,.61,.89),fog*.87);
+      col=mix(mix(frost,vec3(.82,.75,.79),edge),col,lightPhase);
+    }else if(lightPhase>1.){
+      vec3 night=col*vec3(.14,.29,.57)+vec3(0.,.025,.07);
+      night+=vec3(.14,.28,.36)*snow*max(0.,dot(N,vec3(.63,.3,-.45)));
+      col=mix(col,mix(night,vec3(.12,.24,.43),edge),lightPhase-1.);
+    }
     gl_FragColor=vec4(col,1.);
   }`
 })
 const sky=new THREE.Mesh(new THREE.SphereGeometry(80,36,24),new THREE.ShaderMaterial({
+ uniforms:{lightPhase:{value:1},breeze:{value:0}},
  side:THREE.BackSide,depthWrite:false,
  vertexShader:`
  varying vec3 dir;
@@ -103,10 +119,40 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(80,36,24),new THREE.ShaderMate
  }`,
  fragmentShader:`
  varying vec3 dir;
+ uniform float lightPhase;
+ uniform float breeze;
+ float skyHash(vec2 p){
+   vec3 q=fract(p.xyx*vec3(.1031,.11369,.13787));
+   q+=dot(q,q.yzx+19.19);
+   return fract((q.x+q.y)*q.z);
+ }
+ float vapor(vec2 p){
+   vec2 i=floor(p),f=fract(p);
+   f=f*f*(3.-2.*f);
+   return mix(mix(skyHash(i),skyHash(i+vec2(1.,0.)),f.x),
+              mix(skyHash(i+vec2(0.,1.)),skyHash(i+vec2(1.)),f.x),f.y);
+ }
  void main(){
-   float t=max(0.,normalize(dir).y+.055);
+   vec3 d=normalize(dir);
+   float t=max(0.,d.y+.055);
    vec3 color=mix(vec3(.82,.914,1.),vec3(.22,.51,.78),smoothstep(.0,.24,t));
    color=mix(color,vec3(.01,.08,.20),smoothstep(.17,.57,t));
+   if(lightPhase==1.){gl_FragColor=vec4(color,1.);return;}
+   float latitude=d.y+.13;
+   vec3 dawn=mix(vec3(1.,.71,.52),vec3(.31,.5,.77),smoothstep(-.045,.15,latitude));
+   dawn=mix(dawn,vec3(.028,.09,.22),smoothstep(.09,.28,latitude));
+   vec3 night=mix(vec3(.12,.24,.43),vec3(.005,.035,.11),smoothstep(-.12,.23,t));
+   vec2 wind=vec2(dot(d.xz,vec2(.92,-.56))*6.+breeze*.027,d.y*32.);
+   float cloud=vapor(wind)*.5+vapor(wind*2.14)*.27+vapor(wind*4.31)*.15+vapor(wind*9.93)*.08;
+   dawn=mix(dawn,vec3(1.,.72,.61),smoothstep(.46,.82,cloud)*.55*(1.-smoothstep(.04,.28,latitude)));
+   vec2 point=vec2(atan(d.x,d.z),asin(d.y))*310.;
+   vec2 cell=floor(point);
+   float star=fract(sin(dot(cell,vec2(18.3,71.9)))*4154.3);
+   float sparkle=step(.976,star)*(1.-smoothstep(.02,.34,length(fract(point)-.5)));
+   night+=sparkle*.93;
+   dawn+=sparkle*smoothstep(.09,.28,latitude)*.48;
+   color=mix(dawn,color,min(1.,lightPhase));
+   color=mix(color,night,max(0.,lightPhase-1.));
    gl_FragColor=vec4(color,1.);
  }`
 }))
@@ -299,12 +345,13 @@ function dispose(){
 }
 dialog.addEventListener('close',()=>{seq++;if(options.open)options.close();xr?.end();dispose()})
 addEventListener('resize',resize)
-menu.forEach(b=>b.onclick=()=>start(b.dataset.region))
-export async function start(region){
+menu.forEach(b=>b.onclick=()=>start(b.dataset.region,material.uniforms.lightPhase.value))
+export async function start(region,lightPhase=1){
   const version=++seq
   dispose()
   world.focus({preventScroll:true})
   site=sites[region]
+  material.uniforms.lightPhase.value=sky.material.uniforms.lightPhase.value=lightPhase
   headset.hidden=modes.hidden=find('.tools').hidden=find('.hint').hidden=true
   menu.forEach(el=>el.setAttribute('aria-pressed',el.dataset.region===region))
   find('.hud h2').textContent=site.name
@@ -431,59 +478,4 @@ launch.onclick=async()=>{
   }finally{launch.disabled=false}
 }
 
-// A separate, demand-rendered camera keeps the page preview independent
-// of the selected mountain and the view inside an active headset.
-export async function preview(element){
-  const data=await fetch('/static/terrain/k2.bin')
-  if(!data.ok)return
-  const samples=new Uint16Array(await data.arrayBuffer())
-  if(samples.length!==512*512)return
-  const canvas=document.createElement('canvas')
-  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true})
-  if(!gl)return
-  const output=new THREE.WebGLRenderer({canvas,context:gl})
-  const stage=new THREE.Scene()
-  const lens=new THREE.PerspectiveCamera(45,1,.05,140)
-  const stone=material.clone()
-  stone.uniforms.size.value=sites.k2.span
-  stone.uniforms.ice.value=1
-  const land=new THREE.Mesh(landscape(samples,sites.k2.span),stone)
-  const atmosphere=sky.clone()
-  stage.add(land,atmosphere)
-  canvas.setAttribute('aria-hidden','true')
-  element.prepend(canvas)
-  let queued=false,visible=false
-  function paint(){
-    queued=false
-    if(!visible||dialog.open)return
-    const box=element.getBoundingClientRect()
-    const t=clamp((innerHeight-box.top)/(innerHeight+box.height),0,1)
-    const angle=.05+t*1.1,range=14-t*6
-    lens.position.set(Math.sin(angle)*range,10.4-3.25*t,Math.cos(angle)*range)
-    lens.lookAt(0,6.35,0)
-    atmosphere.position.copy(lens.position)
-    output.render(stage,lens)
-  }
-  function queue(){
-    if(!queued&&visible){
-      queued=true
-      requestAnimationFrame(paint)
-    }
-  }
-  function size(){
-    const width=element.clientWidth,height=element.clientHeight
-    lens.aspect=width/height
-    lens.fov=width<700?58:39
-    lens.setViewOffset(width,height,width<700?0:-width*.2,width<700?height*.22:0,width,height)
-    lens.updateProjectionMatrix()
-    output.setPixelRatio(Math.min(devicePixelRatio,1.3,1740/width))
-    output.setSize(width,height,false)
-    queue()
-  }
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;queue()},{rootMargin:'60px'}).observe(element)
-  new ResizeObserver(size).observe(element)
-  window.addEventListener('scroll',queue,{passive:true})
-  dialog.addEventListener('close',queue)
-  size()
-}
-
+export { sites, landscape, material, sky }

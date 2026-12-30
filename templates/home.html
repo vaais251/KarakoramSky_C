@@ -30,7 +30,35 @@
 <section class="block wrap" id="journeys">
  {{ label("Private by default") }}<div class="heading"><h2>Signature journeys</h2><a href="/journeys" class="link">Browse all journeys {{ icon('arrow') }}</a></div>{{ cards() }}
 </section>
-<section class="land"><div class="wrap">{{ label("Interactive terrain") }}<h2>Step into the mountains</h2><p>Circle the summit of K2, look down into Skardu or trace the ridges of Nanga Parbat. Explore in 3D on your screen or step inside with a VR headset.</p><div class="actions">{{ view3d() }}<a class="link" href="/destinations">All destinations {{ icon('arrow') }}</a></div></div></section>
+<section class="land" id="mountains" aria-labelledby="mountains-title">
+ <div class="land-scene" aria-hidden="true"></div>
+ <div class="wrap land-content">
+  <div class="land-intro">
+   {{ label("Interactive terrain") }}
+   <h2 id="mountains-title">Step into the <span>mountains</span></h2>
+   <p>Follow the light across the Karakoram. Pick a landscape, circle its peaks or step into the view with a VR headset.</p>
+   <div class="actions"><button class="btn primary" data-view="k2">{{ icon('cube') }} Enter 3D & VR</button><a class="link" href="/destinations">All destinations {{ icon('arrow') }}</a></div>
+  </div>
+  <div class="land-base">
+   <div class="land-places" role="group" aria-label="Preview a landscape">
+    {% for id,place in [('k2','K2'),('hunza','Rakaposhi'),('fairy','Nanga Parbat'),('skardu','Skardu')] %}
+    <button data-place="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><small>0{{ loop.index }}</small>{{ place }}</button>
+    {% endfor %}
+   </div>
+   <div class="land-controls" hidden>
+    <div class="land-light" role="group" aria-label="Simulated light">
+     {% for light,path in [('Sunrise','M2 18h20M5 21h14M6 15a6 6 0 0 1 12 0M12 2v4M3 6l2 2m14 0 2-2M2 13h1m18 0h1'),('Day','M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'),('Night','M21 14a9 9 0 0 1-11-11A9.2 9.2 0 1 0 21 14ZM17 3v5m-2.5-2.5h5')] %}
+     <button data-light="{{ loop.index0 }}" aria-label="{{ light }}" title="{{ light }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="{{ path }}"/></svg><span>{{ light }}</span></button>
+     {% endfor %}
+    </div>
+    <button class="round land-motion" aria-label="Pause orbit" title="Pause orbit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>{{ icon('play') }}</button>
+   </div>
+  </div>
+ </div>
+ <button class="land-pin" hidden data-view="k2"><i></i><b>K2</b><small>35.88° N · 76.52° E</small></button>
+ <div class="land-hint" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-4-4 4 4-4 4M6 8l-4 4 4 4"/></svg> Drag to rotate</div>
+ <span class="land-status" role="status"></span>
+</section>
 {{ season_panel() }}{{ founder() }}{{ steps_block() }}
 <section class="wrap block split faq"><div>{{ label("Before you go") }}<h2>Good to know</h2><a class="link" href="/faq">All questions {{ icon('arrow') }}</a></div>{{ questions(faq[1:5]) }}</section>
 <section class="wrap film"><div>{{ label("Karakoram Sky on YouTube") }}<h2>Stories from the north</h2></div><a class="btn glass" href="https://www.youtube.com/@karakoramsky">{{ icon('play') }} Visit our channel</a></section>

@@ -12,6 +12,10 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')toggleMenu(f
 function scrollState(){
   header.classList.toggle('scrolled',scrollY>40)
   document.body.classList.toggle('past',scrollY>innerHeight*.65)
+  if(hero && innerWidth<=760){
+    const bounds=$('.land').getBoundingClientRect()
+    document.body.classList.toggle('over-terrain',bounds.top<innerHeight && bounds.bottom>innerHeight-90)
+  }
   if(hero && !reduced && scrollY<hero.offsetHeight*1.2){
     $('.scenery').style.transform='translateY('+scrollY*.23+'px)'
     $('.marker').style.translate='0 '+scrollY*.23+'px'
@@ -19,6 +23,7 @@ function scrollState(){
 }
 scrollState()
 addEventListener('scroll',scrollState,{passive:true})
+addEventListener('resize',scrollState)
 
 if(hero){
   const slides=[
@@ -87,6 +92,23 @@ for(const b of all('[data-season]')){
   b.onclick=()=>{
     all('[data-season]').forEach(el=>el.setAttribute('aria-pressed',el===b))
     all('.season').forEach((el,i)=>el.hidden=i!==Number(b.dataset.season))
+    if(!reduced){
+      const active=$('.season:not([hidden])')
+      $('img',active).animate([{scale:1.1,opacity:.6},{scale:1,opacity:1}],{duration:950,easing:'ease-out'})
+      $('div',active).animate([{translate:'0 16px',opacity:0},{translate:'none',opacity:1}],{duration:500,easing:'ease-out'})
+    }
+  }
+}
+if(!reduced && matchMedia('(hover:hover) and (pointer:fine)').matches){
+  for(const card of all('.card')){
+    card.onpointermove=event=>{
+      const bounds=card.getBoundingClientRect()
+      const x=(event.clientX-bounds.left)/bounds.width-.5
+      const y=(event.clientY-bounds.top)/bounds.height-.5
+      card.style.setProperty('--tilt-x',-y*7+'deg')
+      card.style.setProperty('--tilt-y',x*9+'deg')
+      card.style.setProperty('--shine',100*(x+.5)+'% '+100*(y+.5)+'%')
+    }
   }
 }
 for(const b of all('[data-filter]')){
@@ -101,7 +123,7 @@ if(!reduced && 'IntersectionObserver' in window){
     item.target.animate([{opacity:.07,transform:'translateY(36px) perspective(900px) rotateX(4deg)'},{opacity:1,transform:'none'}],{duration:720,easing:'cubic-bezier(.2,.7,.3,1)'})
     observer.unobserve(item.target)
   }),{threshold:.04})
-  all('.block h2,.card,.split>img,.place,.season,.steps>div,.land .wrap').forEach(el=>observer.observe(el))
+  all('.block h2,.card,.split>img,.place,.season,.steps>div,.land-intro').forEach(el=>observer.observe(el))
 }
 const form=$('#planner')
 if(form)form.onsubmit=async e=>{
@@ -134,17 +156,47 @@ all('[data-view]').forEach(button=>button.onclick=async()=>{
   $('.loading').textContent='Loading terrain…'
   try{
     const viewer=await import('./terrain.js')
-    if(explorer.open)viewer.start(button.dataset.view)
+    const light=button.closest('.land')?.querySelector('.land-controls:not([hidden]) [data-light][aria-pressed=true]')
+    if(explorer.open)viewer.start(button.dataset.view,Number(light?.dataset.light ?? 1))
   }catch{
     $('.loading').textContent='The 3D viewer couldn’t load. Check your connection and reopen it.'
   }
 })
-if(hero && !reduced && 'IntersectionObserver' in window && 'ResizeObserver' in window && !navigator.connection?.saveData){
+if(hero){
   const section=$('.land')
-  const observer=new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting)return
-    observer.disconnect()
-    import('./terrain.js').then(mod=>mod.preview(section)).catch(()=>{/* keep photographic backdrop */})
-  },{rootMargin:'340px'})
-  observer.observe(section)
+  const places=all('[data-place]',section)
+  const status=$('.land-status',section)
+  const surface=$('.land-scene',section)
+  let active='k2', show, revision=0
+  async function choose(id){
+    active=id
+    const version=++revision
+    places.forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===id))
+    all('[data-view]',section).forEach(b=>b.dataset.view=id)
+    surface.style.backgroundImage='url(/static/photos/'+id+'.webp)'
+    if(!show)return
+    status.textContent='Loading terrain…'
+    $('.land-pin').hidden=true
+    try{
+      await show(id)
+    }catch{
+      if(version!==revision)return
+      all('canvas,.land-controls,.land-hint,.land-pin',section).forEach(el=>el.hidden=true)
+    }finally{
+      if(version===revision)status.textContent=''
+    }
+  }
+  places.forEach(b=>b.onclick=()=>choose(b.dataset.place))
+  if('IntersectionObserver' in window && 'ResizeObserver' in window && !navigator.connection?.saveData){
+    const observer=new IntersectionObserver(async ([entry])=>{
+      if(!entry.isIntersecting)return
+      observer.disconnect()
+      try{
+        const {createPreview}=await import('./mountains.js')
+        show=createPreview(section,reduced)
+        if(show)choose(active)
+      }catch{ /* The photo selector and full viewer still work independently. */ }
+    },{rootMargin:'380px'})
+    observer.observe(section)
+  }
 }

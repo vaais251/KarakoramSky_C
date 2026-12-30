@@ -18,6 +18,10 @@ The preview binds to 127.0.0.1 and defaults to port 8000. Set the PORT environme
 
 ## Explore in 3D and VR
 
+![Interactive sunrise preview over K2](mountains-preview.jpg)
+
+On the homepage, scroll to [Step into the mountains](http://127.0.0.1:8000/#mountains). Choose K2, Rakaposhi, Nanga Parbat or Skardu. Drag horizontally, or use the left and right arrows with the location selector focused. Select sunrise, day or night to change the simulated lighting. **Enter 3D & VR** keeps the selected landscape and light. Automatic motion starts paused when reduced motion is enabled. Data saver and browsers without WebGL 2 get a photograph for each location.
+
 1. Choose **3D & VR** on the home page. Switch between K2, Rakaposhi, Nanga Parbat and Skardu at the bottom.
 2. Drag to orbit, pinch or scroll to zoom and double-click to focus on a feature. The arrow keys and plus or minus keys work with the viewer focused. Select **Ground view** for a 360° panorama rendered from within the model.
 3. Choose **Enter VR**. On phones with compatible motion sensors, opt into motion tracking or use the drag controls. Motion tracking stays on the device.
@@ -44,7 +48,7 @@ The default file is instance/enquiries.sqlite3. Set KARAKORAM_DB to an absolute 
 
 - Edit content.py for journeys, seasons, destinations, FAQs and planning notes.
 - Edit templates for page structure and static/style.css for branding. The opening headline and slides are in templates/home.html and static/site.js.
-- static/terrain.js handles elevation rendering, phone motion, navigation and scrolling. static/vr.js handles WebXR and the headset controls.
+- static/mountains.js handles the homepage terrain preview. static/terrain.js handles shared terrain rendering, phone motion and navigation. static/vr.js handles WebXR and the headset controls.
 - photos.json holds attribution data. The supplied logo remains unchanged. The displayed mark is a smaller rendition.
 - Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` to check routes, local links, terrain files and the enquiry API using isolated databases.
 
