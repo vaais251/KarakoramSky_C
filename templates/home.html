@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero" aria-label="Featured destinations">
+ <div class="scenery"><img id="scene" src="/static/photos/cover.webp" alt="Illustration of K2 glowing at dawn above a glacier" fetchpriority="high"></div>
+ <div class="stars"></div>
+ <div class="wrap stage">
+ <div class="hero-copy">
+  <div class="eyebrow">{{ icon('pin') }} Gilgit-Baltistan, Pakistan</div>
+  <div aria-live="polite"><h1><span>Karakoram</span><strong>Sky</strong></h1>
+  <p>Tailor-made treks and private journeys through the mountains of northern Pakistan.</p></div>
+  <div class="actions"><a id="discover" class="btn primary" href="#journeys"><span>Explore Journeys</span> {{ icon('arrow') }}</a>{{ view3d('k2','3D & VR') }}</div>
+ </div>
+ <button class="marker" data-view="k2" aria-label="Explore K2 in 3D"><i></i><span><b>K2</b><small>8,611 m</small></span></button>
+ <div class="hero-bottom">
+ <a class="scroll" href="#journeys"><i></i>Scroll to explore</a>
+ <div class="slider">
+ <div class="count"><b>01</b><i></i>04</div>
+ <button class="round prev" aria-label="Previous destination">{{ icon('arrow') }}</button>
+ <div class="thumbs">
+ {% for name,img in [('K2','cover'),('Hunza','hunza'),('Fairy Meadows','fairy'),('Skardu','skardu')] %}
+ <button class="thumb" aria-label="Show {{ name }}" data-slide="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="/static/photos/{{ img }}-thumb.webp" alt=""><span>{{ name }}</span></button>
+ {% endfor %}
+ </div>
+ <button class="round next" aria-label="Next destination">{{ icon('arrow') }}</button>
+ </div>
+ </div>
+ </div>
+</section>
+<div class="caption wrap"><a href="/credits">K2 cover · AI illustration</a></div>
+<section class="block wrap" id="journeys">
+ {{ label("Private by default") }}<div class="heading"><h2>Signature journeys</h2><a href="/journeys" class="link">Browse all journeys {{ icon('arrow') }}</a></div>{{ cards() }}
+</section>
+<section class="land"><div class="wrap">{{ label("Interactive terrain") }}<h2>Step into the mountains</h2><p>Circle the summit of K2, look down into Skardu or trace the ridges of Nanga Parbat. Explore in 3D on your screen or step inside with a VR headset.</p><div class="actions">{{ view3d() }}<a class="link" href="/destinations">All destinations {{ icon('arrow') }}</a></div></div></section>
+{{ season_panel() }}{{ founder() }}{{ steps_block() }}
+<section class="wrap block split faq"><div>{{ label("Before you go") }}<h2>Good to know</h2><a class="link" href="/faq">All questions {{ icon('arrow') }}</a></div>{{ questions(faq[1:5]) }}</section>
+<section class="wrap film"><div>{{ label("Karakoram Sky on YouTube") }}<h2>Stories from the north</h2></div><a class="btn glass" href="https://www.youtube.com/@karakoramsky">{{ icon('play') }} Visit our channel</a></section>
+{% endblock %}
+

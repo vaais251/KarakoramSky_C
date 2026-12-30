@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ banner() }}
+<section class="wrap block detail">
+ <div class="stats">{% for label,value in [('Style',j.kind),('Usual season',j.season),('Difficulty',j.level),('Departure','Tailor-made')] %}<div><small>{{ label }}</small>{{ value }}</div>{% endfor %}</div>
+ <div class="split">
+ <div>{{ label("On the journey") }}<h2>What to expect</h2><p>{{ j.story }}</p><h3>Who it suits</h3><p>{{ j.fit }}</p></div>
+ <div class="itinerary">{{ label('Sample route') }}<ol>{% for stop in j.route.split(' / ') %}<li>{{ stop }}</li>{% endfor %}</ol><p>We’ll adapt the route and timing to your group and local conditions.</p></div>
+ </div>
+ <div class="narrow">{{ label('Planning notes') }}<h2>Before you go</h2><p>Mountain travel carries risk. We plan for acclimatisation where needed. Road access, weather and local advice can change the route. Arrange suitable insurance, including rescue and altitude cover for your itinerary.</p>
+ {% if j.slug=='gondogoro-la' %}<p>{{ j.answer }}</p>{% endif %}
+ {{ questions([(j.question,j.answer),('What can my plan include?', 'Private transport, accommodation, local guides, permit guidance and trip support. For treks we can also arrange porters, camp equipment, cooks and food. Exact inclusions are confirmed in writing.'),('What should I budget for separately?', 'Allow for international flights, visa fees, insurance, personal equipment, tips, optional activities and unexpected disruption unless your written plan says otherwise.'),faq[2],faq[9]]) }}
+ <div class="actions">{{ whatsapp(j.name,'Ask about this journey') }}<a href="/journeys" class="link">All journeys {{ icon('arrow') }}</a></div></div>
+</section>
+{% endblock %}

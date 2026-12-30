@@ -1,0 +1,13 @@
+.venv/
+instance/
+work/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+/Karakoram-Sky.zip

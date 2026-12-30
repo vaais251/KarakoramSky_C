@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>{{ title }}</title>
+ <meta name="description" content="{{ description }}">
+ <meta name="theme-color" content="#041328">
+ <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ description }}">
+ <meta property="og:image" content="{{ url_for('static',filename='photos/'+(photo|default('cover'))+'.webp',_external=True) }}">
+ <link rel="icon" href="/static/mark.png">
+ <link rel="preload" as="font" href="/static/vendor/manrope.woff2" type="font/woff2" crossorigin>
+ {% if page=='home' %}<link rel="preload" as="image" href="/static/photos/cover.webp">{% endif %}
+ <link rel="stylesheet" href="/static/style.css">
+ <script type="module" src="/static/site.js"></script>
+</head>
+<body class="{{ page }}">
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="chev" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+ <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12M3 7l9 5 9-5M7.5 4.5l9 5"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+ <symbol id="peak" viewBox="0 0 24 24"><path d="m1 20 10-17 5 9 2-3 5 11ZM7 10l3 2 2-2 3 1"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="whatsapp" viewBox="0 0 24 24"><path d="M21.8 12A9.8 9.8 0 0 1 7.1 20.5L2 22l1.45-5.25A9.8 9.8 0 1 1 21.8 12Z"/><path fill="currentColor" stroke="none" d="M7 7.4q.5-.8 1.2-.8h.9c.6 0 1.6 3 1.5 3.2l-1 1.35c.4 1.2 2.1 2.9 3.65 3.45l1.25-1.4c.3-.3 3.15 1.1 3.15 1.4 0 2-1.35 3-3.2 2.7C10 16.5 4.8 10.6 7 7.4Z"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+ <symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></symbol>
+</svg>
+{% macro icon(name) %}<svg class="ic" aria-hidden="true"><use href="#{{ name }}"/></svg>{% endmacro %}
+{% macro brand() %}<a class="brand" href="/" aria-label="Karakoram Sky home"><img src="/static/mark.png" width="54" height="54" alt=""><span>Karakoram <b>Sky</b></span></a>{% endmacro %}
+{% macro planner(label='Plan my trip',chosen='') %}<a class="btn primary" href="/plan{% if chosen %}?journey={{ chosen|urlencode }}{% endif %}">{{ label }} {{ icon('up') }}</a>{% endmacro %}
+{% macro whatsapp(topic='a private journey',label='Chat on WhatsApp') %}<a class="btn glass" href="{{ chat(topic) }}" target="_blank" rel="noopener">{{ icon('whatsapp') }} {{ label }}</a>{% endmacro %}
+{% macro view3d(region='k2',text='Explore 3D & VR') %}<button class="btn glass" data-view="{{ region }}">{{ icon('cube') }} {{ text }}</button>{% endmacro %}
+{% macro photo_img(name) %}<img loading="lazy" src="/static/photos/{{ name }}.webp" alt="{{ photos[name].alt }}">{% endmacro %}
+{% macro label(txt) %}<div class="eyebrow">{{ txt }}</div>{% endmacro %}
+{% macro cards() %}
+<div class="grid cards">
+{% for trip in journeys %}
+<article class="card" data-kind="{{ trip.kind }}">
+ <a class="image" href="/journeys/{{ trip.slug }}" aria-label="Explore {{ trip.name }}">{{ photo_img(trip.photo) }}<span>{{ trip.kind }}</span><i>{{ icon('up') }}</i></a>
+ <div class="card-info"><small>{{ icon('pin') }} {{ trip.region }}</small>
+ <h3><a href="/journeys/{{ trip.slug }}">{{ trip.name }}</a></h3>
+ <div class="facts">{{ trip.season }} <em></em> {{ trip.level }}</div>
+ <div class="card-links"><a href="/journeys/{{ trip.slug }}">See journey {{ icon('arrow') }}</a><a href="{{ chat(trip.name) }}" target="_blank" rel="noopener">{{ icon('whatsapp') }} Enquire</a></div></div>
+</article>
+{% endfor %}
+</div>
+{% endmacro %}
+{% macro season_panel() %}
+<section class="block wrap" id="seasons">
+ {{ label('When to visit') }}<h2>Seasons in the north</h2>
+ <div class="season-nav" aria-label="Seasons">{% for s in seasons %}<button aria-pressed="{{ 'true' if loop.index==2 else 'false' }}" data-season="{{ loop.index0 }}">{{ s[0] }}</button>{% endfor %}</div>
+ {% for s in seasons %}<div class="season" {% if loop.index!=2 %}hidden{% endif %}>{{ photo_img(s[4]) }}<div>{{ label(s[1]) }}<h3>{{ s[2] }}</h3><p>{{ s[3] }}</p><a class="link" href="/journeys/{{ journeys[s[5]].slug }}">Explore {{ journeys[s[5]].name }} {{ icon('arrow') }}</a></div></div>{% endfor %}
+</section>
+{% endmacro %}
+{% macro steps_block() %}<section class="block wrap">{{ label("From first message to arrival") }}<h2>How it works</h2><div class="steps">{% for a,b in steps %}<div><b>0{{ loop.index }}</b><h3>{{ a }}</h3><p>{{ b }}</p></div>{% endfor %}</div></section>{% endmacro %}
+{% macro founder() %}
+<section class="block wrap split">{{ photo_img('trango') }}<div>{{ label("Our founder") }}<h2>Shahid Hussain</h2><h4>Founder and Tour Operator</h4><blockquote>“I started Karakoram Sky because the Karakoram deserves to be experienced properly — not rushed, not exaggerated, and not planned from a distance.”</blockquote><p>Shahid founded Karakoram Sky to give travellers a direct way to plan with someone who knows the valleys, seasons and people of Gilgit-Baltistan.</p>{% if page=='home' %}<a class="link" href="/about">Our story {{ icon('arrow') }}</a>{% else %}{{ whatsapp() }}{% endif %}</div></section>
+{% endmacro %}
+{% macro questions(entries) %}<div class="questions">{% for q,a in entries %}<details><summary>{{ q }}{{ icon('plus') }}</summary><p>{{ a }}</p></details>{% endfor %}</div>{% endmacro %}
+{% macro banner() %}
+<div class="banner"><img src="/static/photos/{{ photo }}.webp" alt="{{ photos[photo].alt }}" fetchpriority="high"><div class="wrap">{{ label(j.region if j else 'Karakoram Sky') }}<h1>{{ heading }}</h1><p>{{ description }}</p>{% if j %}<div class="actions">{{ planner('Plan this journey',j.name) }}{{ view3d(j.terrain,'View terrain in 3D') }}</div>{% endif %}</div></div>
+{% endmacro %}
+<header id="top"><div class="wrap nav">
+ {{ brand() }}
+ <nav id="navigation" aria-label="Main navigation">
+ {% for id,name in [('home','Home'),('journeys','Journeys'),('destinations','Destinations'),('travel-guide','Travel Guide'),('about','About Us')] %}
+ <a href="{{ '/' if id=='home' else '/'+id }}" {% if page==id %}aria-current="page"{% endif %}>{{ name }}</a>
+ {% endfor %}
+ <a class="mobile" href="/contact">Contact</a><a class="mobile" href="/operators">Tour operators</a>
+ </nav>
+ <a class="btn trip-cta" href="/plan">Plan My Trip {{ icon('up') }}</a>
+ <button class="menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle menu"><span></span><span></span></button>
+</div></header>
+<main>{% block content %}{% endblock %}
+{% if page not in ['plan','contact','missing'] %}<section class="cta">{{ label('Start a conversation') }}<h2>Tell us your dream route.</h2><div class="actions">{{ planner() }}{{ whatsapp() }}</div></section>{% endif %}
+</main>
+<footer><div class="wrap">
+<div class="footgrid"><div>{{ brand() }}<p>Private treks and tailor-made journeys in Gilgit-Baltistan, Pakistan.</p><a class="link" href="{{ wa }}">{{ icon("whatsapp") }} +92 348 8018973</a></div>
+<div><h4>Explore</h4><a href="/journeys">All journeys</a><a href="/destinations">Destinations</a><a href="/travel-guide">Travel guide</a><a href="/plan">Tailor-made tours</a></div>
+<div><h4>Karakoram Sky</h4><a href="/about">Our story</a><a href="/operators">For tour operators</a><a href="/faq">FAQs</a><a href="/contact">Contact</a></div>
+<div><h4>Follow us</h4><a href="https://www.instagram.com/karakoramsky">Instagram ↗</a><a href="https://www.youtube.com/@karakoramsky">YouTube ↗</a><a href="https://www.tiktok.com/@karakoram.sky">TikTok ↗</a><a href="https://x.com/Karakoramsky">X ↗</a><a href="https://www.threads.com/@karakoramsky">Threads ↗</a></div></div>
+<div class="legal"><span>© {{ year }} Karakoram Sky</span><a href="/privacy">Privacy</a><a href="/terms">Booking terms</a><a href="/credits">Image & terrain credits</a></div>
+</div></footer>
+<a class="floating" href="{{ wa }}" aria-label="Chat on WhatsApp">{{ icon('whatsapp') }}</a>
+<dialog id="explorer" aria-label="3D mountain explorer">
+ <div class="world" tabindex="0" aria-label="Terrain view. Use arrow keys to rotate and plus or minus to zoom."></div>
+ <div class="hud">{{ label('3D terrain explorer') }}<h2></h2><span class="location"></span></div>
+ <button class="round exit" aria-label="Close explorer">{{ icon("close") }}</button>
+ <button class="headset" hidden><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 5h14c2 0 3 1.5 3 4v7c0 2-1.5 3-3 3h-3l-3-4h-2l-3 4H5c-2 0-3-1-3-3V9c0-2.5 1-4 3-4Z"/><circle cx="7.5" cy="11" r="2"/><circle cx="16.5" cy="11" r="2"/></svg> Enter VR</button>
+ <dialog class="vr-info" aria-labelledby="vr-title">
+  <button class="round dismiss" aria-label="Close VR options">{{ icon("close") }}</button>
+  {{ label("Karakoram Sky") }}
+  <h3 id="vr-title">Virtual reality</h3>
+  <p class="vr-status" role="status"></p>
+  <button class="btn primary launch">Start headset view {{ icon('arrow') }}</button>
+  <button class="btn glass motion">Use phone motion</button>
+  <button class="btn glass look">Look around in 360°</button>
+ </dialog>
+ <div class="tools">{% for id,txt in [('plus','Zoom in'),('minus','Zoom out'),('reset','Reset view')] %}<button class="round" data-tool="{{ id }}" title="{{ txt }}" aria-label="{{ txt }}">{{ icon(id) }}</button>{% endfor %}</div>
+ <div class="loading" role="status"></div>
+ <div class="explore-foot"><p class="hint">Drag to rotate · Scroll or pinch to zoom</p>
+ <div class="view-nav">{% for id,name in [('k2','K2'),('hunza','Rakaposhi'),('fairy','Nanga Parbat'),('skardu','Skardu')] %}<button data-region="{{ id }}">{{ name }}</button>{% endfor %}</div>
+ <a class="link related" href="/journeys">See journey {{ icon('arrow') }}</a>
+ <small>Simulated landscape · <a href="/credits">Mapzen elevation data</a> · For preview only</small>
+ </div>
+</dialog>
+</body></html>
+
