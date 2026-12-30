@@ -1,0 +1,40 @@
+<section class="atlas wrap" id="atlas" aria-label="Northern Pakistan route map">
+ <div class="heading">
+  <div>{{ label('Gilgit-Baltistan · 3D route map') }}
+   {% if page=='map' %}<h1>Northern Pakistan</h1>{% else %}<h2>Trace your journey</h2>{% endif %}
+  </div>
+  <a class="link" href="/designer">AI trip designer {{ icon('up') }}</a>
+ </div>
+ <div class="atlas-frame">
+  <aside class="atlas-info">
+   <label for="route-select">Select a journey</label>
+   <select id="route-select">{% for trip in journeys %}<option value="{{ trip.slug }}" data-photo="{{ trip.photo }}" data-kind="{{ trip.kind }}" data-season="{{ trip.season }}" data-level="{{ trip.level }}">{{ trip.name }}</option>{% endfor %}</select>
+   <img class="atlas-photo" src="/static/photos/k2.webp" loading="lazy" alt="">
+   <div class="atlas-details"><small></small><h3></h3><p></p></div>
+   <a class="link route-details" href="/journeys/k2-base-camp">See journey {{ icon('arrow') }}</a>
+  </aside>
+  <div class="atlas-map">
+   <div class="terrain-map" role="group" aria-label="Drag to rotate. Use arrow keys and plus or minus to change the view." tabindex="0">
+    <canvas class="lines" aria-hidden="true"></canvas>
+    <div class="map-markers"></div>
+   </div>
+   <div class="map-tools">
+    <button class="round" data-cam="in" aria-label="Zoom in">{{ icon('plus') }}</button>
+    <button class="round" data-cam="out" aria-label="Zoom out">{{ icon('minus') }}</button>
+    <button class="round" data-cam="reset" aria-label="Reset map">{{ icon('reset') }}</button>
+   </div>
+   <button class="map-mode">Show region</button>
+   <div class="map-help">Drag to rotate</div>
+   <div class="map-load" role="status">Loading relief map…</div>
+   <div class="map-player">
+    <button class="round map-play" aria-label="Play route">{{ icon('play') }}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M8 5v14M16 5v14"/></svg></button>
+    <div><label for="route-progress"></label><input id="route-progress" type="range" value="0" min="0" step=".01" aria-label="Journey progress"></div>
+    <button class="round map-back" aria-label="Previous stop">{{ icon('arrow') }}</button>
+    <button class="round map-next" aria-label="Next stop">{{ icon('arrow') }}</button>
+   </div>
+  </div>
+ </div>
+ <div class="stops" role="group" aria-label="Choose a stop"></div>
+ <p class="map-note">Illustrative connections between stops, including road transfers. For trip planning only. <a href="/credits">Map data & credits</a></p>
+</section>
+<script type="module" src="/static/atlas.js"></script>

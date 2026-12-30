@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 {{ banner() }}
+<div class="wrap journey-tools"><a class="link" href="/map?route={{ j.slug }}">{{ icon('cube') }} Follow the route in 3D {{ icon('arrow') }}</a></div>
 <section class="wrap block detail">
  <div class="stats">{% for label,value in [('Style',j.kind),('Usual season',j.season),('Difficulty',j.level),('Departure','Tailor-made')] %}<div><small>{{ label }}</small>{{ value }}</div>{% endfor %}</div>
  <div class="split">

@@ -16,11 +16,25 @@ python -m venv .venv
 
 The preview binds to 127.0.0.1 and defaults to port 8000. Set the PORT environment variable to change the port. Use Ctrl+C in the server window to stop a foreground preview.
 
+## Animated route map
+
+![Skardu to K2 Base Camp on the relief map](route-map-preview.jpg)
+
+Open the [3D map](http://127.0.0.1:8000/map), choose one of six journeys and use Play, Pause, the scrubber or the stop names. **Show region** displays destination pins. Drag horizontally to rotate, vertically with a mouse to tilt, or focus the map and use the arrow keys. The plus and minus buttons control zoom. On a phone, vertical swipes scroll the page. **Reset map** restores the original view.
+
+The local 768 × 640 north.bin file is a crop of Mapzen Terrarium data at zoom 8 starting at pixel (46046, 25433). Coordinates and explanatory sources are recorded in static/routes.js and /credits. Relief is exaggerated. The animated line connects approximate stops including vehicle transfers. It is not a GPS track. For travel decisions, follow the confirmed itinerary and current advice from the local team.
+
+## Trip designer
+
+The [trip designer](http://127.0.0.1:8000/designer) uses a local content-based recommender in designer.py. It filters by usual season and walking experience, ranks remaining profiles by TF-IDF similarity and interest matches, and offers a winter enquiry when high routes are out of season. It uses no external AI service. Adjust vocabulary and seasonal windows in PROFILES when editing the catalogue. Travellers can edit the proposed month, which defaults to its next occurrence, and trip notes in the enquiry form.
+
 ## Explore in 3D and VR
 
 ![Interactive sunrise preview over K2](mountains-preview.jpg)
 
 On the homepage, scroll to [Step into the mountains](http://127.0.0.1:8000/#mountains). Choose K2, Rakaposhi, Nanga Parbat or Skardu. Drag horizontally, or use the left and right arrows with the location selector focused. Select sunrise, day or night to change the simulated lighting. **Enter 3D & VR** keeps the selected landscape and light. Automatic motion starts paused when reduced motion is enabled. Data saver and browsers without WebGL 2 get a photograph for each location.
+
+The clock beside the light controls plays a sunrise, daylight and night cycle. The waveform in the navigation opens three optional generated soundscapes. Visitors must explicitly start sound. The separate panorama cards link to real 360Cities photography on the host's website. Commercial embeds require separate [licensing](https://www.360cities.net/help/sites/embedding).
 
 1. Choose **3D & VR** on the home page. Switch between K2, Rakaposhi, Nanga Parbat and Skardu at the bottom.
 2. Drag to orbit, pinch or scroll to zoom and double-click to focus on a feature. The arrow keys and plus or minus keys work with the viewer focused. Select **Ground view** for a 360° panorama rendered from within the model.

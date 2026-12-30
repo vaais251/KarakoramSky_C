@@ -8,6 +8,7 @@ export function createPreview(section, reduced) {
   const controls = section.querySelector('.land-controls')
   const hint = section.querySelector('.land-hint')
   const motion = section.querySelector('.land-motion')
+  const cycle = section.querySelector('.cycle')
   const lights = [...section.querySelectorAll('[data-light]')]
   const dialog = document.querySelector('#explorer')
   const canvas = document.createElement('canvas')
@@ -26,6 +27,7 @@ export function createPreview(section, reduced) {
   let mountain, region, request, visible = false
   let phase = 0, light = 0, offset = 0, bearing = 0, time = 0
   let running = !reduced, frame = 0, previous = 0, progress = .5, travel = .5
+  let cycling = false, elapsed = 0, selected = 0
   let drag = null, width, height
   const clamp = THREE.MathUtils.clamp
   const defaults = { k2:.5, hunza:3.42, fairy:2.97, skardu:1.8 }
@@ -36,11 +38,16 @@ export function createPreview(section, reduced) {
   function paint(now) {
     frame = 0
     if (!ready()) return
-    if (running && now - previous < 32) { queue(); return }
+    if ((running || cycling) && now - previous < 32) { queue(); return }
     const dt = clamp((now - previous) / 1000, .001, .08)
     previous = now
     const ease = reduced ? 1 : 1 - Math.exp(-dt * 8)
     if (running) time += dt
+    if (cycling) {
+      elapsed += dt
+      light = 1 - Math.cos(elapsed * Math.PI / 16)
+      if (selected !== Math.round(light)) markLight(Math.round(light))
+    }
     phase += (light - phase) * ease
     bearing += (offset - bearing) * ease
     travel += (progress - travel) * ease
@@ -57,7 +64,7 @@ export function createPreview(section, reduced) {
     projection.copy(summit).project(lens)
     pin.style.left = (projection.x + 1) * width / 2 + 'px'
     pin.style.top = (1 - projection.y) * height / 2 + 'px'
-    if (running || Math.abs(light - phase) + Math.abs(offset - bearing) + Math.abs(travel - progress) > .001) queue()
+    if (running || cycling || Math.abs(light - phase) + Math.abs(offset - bearing) + Math.abs(travel - progress) > .001) queue()
   }
   function scroll() {
     if (!visible || !running) return
@@ -87,9 +94,24 @@ export function createPreview(section, reduced) {
     queue()
   }
   motion.onclick = () => setRunning(!running)
+  function markLight(index) {
+    selected = index
+    lights.forEach((b,i) => b.setAttribute('aria-pressed',i === index))
+  }
+  function setCycle(enabled) {
+    cycling = enabled
+    if (enabled) elapsed = Math.acos(1-clamp(phase,0,2))*16/Math.PI
+    else light = selected
+    cycle.setAttribute('aria-pressed', enabled)
+    cycle.title = enabled ? 'Stop day to night' : 'Play day to night'
+    cycle.setAttribute('aria-label', cycle.title)
+    queue()
+  }
+  cycle.onclick = () => setCycle(!cycling)
   lights.forEach(button => button.onclick = () => {
+    setCycle(false)
     light = Number(button.dataset.light)
-    lights.forEach(b => b.setAttribute('aria-pressed', b === button))
+    markLight(light)
     queue()
   })
   canvas.onpointerdown = event => {

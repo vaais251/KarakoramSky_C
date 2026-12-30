@@ -1,0 +1,11 @@
+<section class="wrap block panoramas">
+ {{ label('360° photography') }}<h2>Look around on location</h2>
+ <p>Choose a photograph to open the full panorama on 360Cities.</p>
+ <div class="panorama-grid">
+  {% for alt,img,slug in [('Broad Peak Base Camp','broad','broad-peak-basecamp-and-k2'),('Fairy Meadows','fairy','fairy-meadows-1'),('Attabad Lake','hunza','attabad-lake'),('Sheosar Lake','deosai','sheosar-lake-deosai-national-park-pakistan')] %}
+  <a href="https://www.360cities.net/image/{{ slug }}" target="_blank" rel="noopener">
+   {{ photo_img(img) }}<span>360°</span><b>{{ alt }} {{ icon('up') }}</b>
+  </a>
+  {% endfor %}
+ </div>
+</section>

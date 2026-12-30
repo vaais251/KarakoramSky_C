@@ -3,6 +3,7 @@
 <section class="hero" aria-label="Featured destinations">
  <div class="scenery"><img id="scene" src="/static/photos/cover.webp" alt="Illustration of K2 glowing at dawn above a glacier" fetchpriority="high"></div>
  <div class="stars"></div>
+ <div class="climate" aria-hidden="true"><div class="mist"></div><div class="mist"></div><i class="meteor"></i></div>
  <div class="wrap stage">
  <div class="hero-copy">
   <div class="eyebrow">{{ icon('pin') }} Gilgit-Baltistan, Pakistan</div>
@@ -12,7 +13,7 @@
  </div>
  <button class="marker" data-view="k2" aria-label="Explore K2 in 3D"><i></i><span><b>K2</b><small>8,611 m</small></span></button>
  <div class="hero-bottom">
- <a class="scroll" href="#journeys"><i></i>Scroll to explore</a>
+ <a class="scroll" href="#atlas"><i></i>Explore 3D map</a>
  <div class="slider">
  <div class="count"><b>01</b><i></i>04</div>
  <button class="round prev" aria-label="Previous destination">{{ icon('arrow') }}</button>
@@ -27,6 +28,7 @@
  </div>
 </section>
 <div class="caption wrap"><a href="/credits">K2 cover · AI illustration</a></div>
+{% include 'atlas.html' %}
 <section class="block wrap" id="journeys">
  {{ label("Private by default") }}<div class="heading"><h2>Signature journeys</h2><a href="/journeys" class="link">Browse all journeys {{ icon('arrow') }}</a></div>{{ cards() }}
 </section>
@@ -36,7 +38,7 @@
   <div class="land-intro">
    {{ label("Interactive terrain") }}
    <h2 id="mountains-title">Step into the <span>mountains</span></h2>
-   <p>Follow the light across the Karakoram. Pick a landscape, circle its peaks or step into the view with a VR headset.</p>
+   <p>Circle the peaks or step inside with a VR headset. Tap the clock to watch sunrise turn to daylight and stars appear over the ridges.</p>
    <div class="actions"><button class="btn primary" data-view="k2">{{ icon('cube') }} Enter 3D & VR</button><a class="link" href="/destinations">All destinations {{ icon('arrow') }}</a></div>
   </div>
   <div class="land-base">
@@ -51,6 +53,7 @@
      <button data-light="{{ loop.index0 }}" aria-label="{{ light }}" title="{{ light }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="{{ path }}"/></svg><span>{{ light }}</span></button>
      {% endfor %}
     </div>
+    <button class="round cycle" aria-pressed="false" aria-label="Play day to night" title="Play day to night"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a9 9 0 1 1-1 8M4 2v5h5M12 6v6l4 2"/></svg></button>
     <button class="round land-motion" aria-label="Pause orbit" title="Pause orbit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>{{ icon('play') }}</button>
    </div>
   </div>
@@ -59,7 +62,7 @@
  <div class="land-hint" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-4-4 4 4-4 4M6 8l-4 4 4 4"/></svg> Drag to rotate</div>
  <span class="land-status" role="status"></span>
 </section>
-{{ season_panel() }}{{ founder() }}{{ steps_block() }}
+{{ season_panel() }}{% include 'panoramas.html' %}{{ founder() }}{{ steps_block() }}
 <section class="wrap block split faq"><div>{{ label("Before you go") }}<h2>Good to know</h2><a class="link" href="/faq">All questions {{ icon('arrow') }}</a></div>{{ questions(faq[1:5]) }}</section>
 <section class="wrap film"><div>{{ label("Karakoram Sky on YouTube") }}<h2>Stories from the north</h2></div><a class="btn glass" href="https://www.youtube.com/@karakoramsky">{{ icon('play') }} Visit our channel</a></section>
 {% endblock %}

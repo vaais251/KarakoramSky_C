@@ -10,10 +10,13 @@ import uuid
 from flask import Flask, abort, jsonify, render_template, request
 
 from content import FAQ, GUIDE, JOURNEYS, PLACES, SEASONS, STEPS
+from designer import ABILITY, INTERESTS, design
 
 ROOT = Path(__file__).resolve().parent
 WHATSAPP = "https://wa.me/923488018973"
 PAGES = {
+ "map": ("Northern Pakistan 3D route map", "Explore six sample journeys on an interactive relief map of Gilgit-Baltistan.", "k2"),
+ "designer": ("AI trip designer", "Match your interests, month and preferred walking pace to a private journey through northern Pakistan.", "gold"),
  "journeys": ("Signature journeys", "Six private journeys through northern Pakistan. Choose a starting point and we’ll shape the days around you.", "baltoro"),
  "destinations": ("Destinations", "From the glaciers of Baltistan to the still waters of Phander, find your corner of Gilgit-Baltistan.", "phander"),
  "about": ("About Karakoram Sky", "A local tour operator connecting travellers with the mountains and communities of northern Pakistan.", "gold"),
@@ -51,7 +54,7 @@ def create_app(database=None):
     db.close()
     app.jinja_env.globals.update(journeys=JOURNEYS, places=PLACES, seasons=SEASONS, faq=FAQ,
         steps=STEPS, guide=GUIDE, choices=CHOICES, options=OPTIONS, chat=chat, wa=WHATSAPP,
-        photos=json.loads((ROOT/"photos.json").read_text(encoding="utf8")))
+        interests=INTERESTS, ability=ABILITY, photos=json.loads((ROOT/"photos.json").read_text(encoding="utf8")))
 
     @app.context_processor
     def dates():
@@ -93,6 +96,13 @@ def create_app(database=None):
     def missing(_):
         return render_template("page.html", page="missing",heading="Trail not found",photo="baltoro",
             description="The page you’re looking for isn’t here.",title="Page not found | Karakoram Sky"),404
+
+    @app.post("/api/design")
+    def recommendations():
+        try:
+            return jsonify(design(request.get_json(silent=True)))
+        except ValueError:
+            return jsonify(error="Choose a pace, a month and at least one interest or idea."), 400
 
     @app.post("/api/enquiries")
     def enquire():

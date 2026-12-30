@@ -1,0 +1,22 @@
+<section class="wrap tailor">
+ {{ label('Personalised recommendations') }}<h1>AI trip designer</h1>
+ <p>Pick a pace and tell us what draws you north. Our recommendation model compares your ideas with six local journeys. Shahid and the team refine the route with you.</p>
+ <div class="design-grid">
+ <form class="form-shell" id="designer" action="/api/design" method="post">
+  <label>Travel month<select name="month">{% for m in ['Flexible','January','February','March','April','May','June','July','August','September','October','November','December'] %}<option value="{{ loop.index0 }}">{{ m }}</option>{% endfor %}</select></label>
+  <label>Walking experience<select name="ability">{% for a in ability %}<option value="{{ loop.index0 }}">{{ a }}</option>{% endfor %}</select></label>
+  <fieldset class="full"><legend>What would you like to see?</legend>{% for interest in interests %}<label><input type="checkbox" name="interests" value="{{ interest }}"><span>{{ interest }}</span></label>{% endfor %}</fieldset>
+  <label class="full">Places and interests<textarea name="notes" rows="3" maxlength="350" placeholder="Orchards in blossom, village walks and old forts"></textarea></label>
+  <button class="btn primary full" type="submit">Match my trip {{ icon("arrow") }}</button>
+  <small class="full" role="status">The model uses season, experience and keywords. This step saves no enquiry.</small>
+ </form>
+ <div id="suggestion" tabindex="-1">
+  {{ photo_img('gold') }}
+  <div class="proposal" hidden>
+   <div class="eyebrow"></div><h3></h3><p></p>
+   <div id="match-choices"></div>
+   <div class="actions"><a class="btn primary carry" href="/plan">Personalise this trip {{ icon("arrow") }}</a><a class="link map-match" href="/map">View 3D map</a></div>
+  </div>
+ </div>
+ </div>
+</section>

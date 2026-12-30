@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% block content %}
-{{ banner() }}
+{% if page not in ['map','designer'] %}{{ banner() }}{% endif %}
+{% if page=='map' %}{% include 'atlas.html' %}{% include 'panoramas.html' %}{% endif %}
+{% if page=='designer' %}{% include 'designer.html' %}{% endif %}
+{% if page in ['journeys','plan'] %}<div class="wrap journey-tools"><a class="link" href="/designer">Find your route with the AI trip designer {{ icon('arrow') }}</a><a class="link" href="/map">3D route map {{ icon('cube') }}</a></div>{% endif %}
 {% if page=='journeys' %}
 <section class="block wrap">
  <div class="filters">{% for item in ['All','Trekking','Scenic','Cultural','Private'] %}<button aria-pressed="{{ 'true' if loop.first else 'false' }}" data-filter="{{ item }}">{{ item }}</button>{% endfor %}<a href="/operators">Group support {{ icon("up") }}</a></div>
@@ -56,11 +59,12 @@
  </div>
 </section>
 {% if page=='plan' %}{{ steps_block() }}{% endif %}
-{% else %}
+{% elif page not in ['designer','map'] %}
 <section class="wrap block narrow">
 {% if page=='faq' %}{{ questions(faq) }}
 {% elif page=='privacy' %}
 <h3>Trip enquiries</h3><p>We store the contact and trip details you enter, a reference and the submission time in our enquiry database so we can respond and plan your journey. Leave out passport numbers, payment details and medical records.</p>
+<h3>Trip designer</h3><p>Our server compares your preferences with our journey descriptions. We don’t store these requests in the enquiry database or send them to an outside AI provider. If you continue to the planner, your browser briefly holds your draft in this tab so you can review and edit it. Enquiry storage begins when you consent and submit the form.</p>
 <h3>WhatsApp and other sites</h3><p>The trip planner opens WhatsApp with your details in a pre-filled link. WhatsApp processes that link under its own privacy policy. It may be saved in your browser history. You decide whether to send the message. Our site uses local fonts and images and has no advertising trackers.</p>
 <h3>Your choices</h3><p>To request a copy, correction or deletion of an enquiry, contact us on WhatsApp with your reference. We may need to verify your identity first.</p>{{ whatsapp('my enquiry data') }}
 {% elif page=='terms' %}
@@ -68,11 +72,13 @@
 <h3>Changes to a journey</h3><p>Weather, roads, flights, pass crossings, views and summit access are uncertain. We adjust plans with local advice. Discuss contingency costs and flexibility before confirming a journey.</p>
 <h3>Traveller responsibilities</h3><p>Arrange your own passport, visa, personal equipment and suitable insurance, including medical, rescue and altitude cover where relevant. Share any needs that affect route suitability directly with the team.</p>
 {% elif page=='credits' %}
+<h3>Route previews</h3><p>Approximate stops reference <a href="https://mapcarta.com/N1407583985/Map">Mapcarta</a> and <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> under the ODbL. Terrain uses Mapzen data with exaggerated relief. Connections are illustrative and do not follow a surveyed track.</p>
+<h3>Sound and panoramas</h3><p>Mountain soundscapes are generated ambience. The 360° links open independent photographers’ panoramas on 360Cities, where each photographer is credited.</p>
 <h3>Cover illustration</h3><p>The opening K2 scene is AI-generated artwork inspired by the Karakoram. The camp and landscape are illustrative.</p>
 <h3>3D terrain</h3><p>Built with <a href="/static/vendor/three.txt">Three.js</a> and <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> on AWS, including SRTM data courtesy of the U.S. Geological Survey. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Data sources and attribution</a>. Colour, snow, lighting and relief are simulated. These previews are unsuitable for navigation.</p>
 <h3>Photography</h3><p>These independent photographs come from Wikimedia Commons. We resized, compressed and cropped them for display. Image adaptations retain the indicated licences.</p>
 {% for key,v in photos.items() %}<p><a href="{{ v.source }}">{{ v.alt }}</a> by {{ v.author }} · <a href="https://creativecommons.org/licenses/by-sa/{{ v.cc }}.0/">CC BY-SA {{ v.cc }}.0</a></p>{% endfor %}
-{% else %}<a class="btn primary" href="/">Back home {{ icon("arrow") }}</a>{% endif %}
+{% elif page=='missing' %}<a class="btn primary" href="/">Back home {{ icon("arrow") }}</a>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

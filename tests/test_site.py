@@ -1,3 +1,4 @@
+from contextlib import closing
 from html.parser import HTMLParser
 import sqlite3
 import tempfile
@@ -77,3 +78,32 @@ class SiteTests(unittest.TestCase):
         for name in ("k2","fairy","hunza","skardu"):
             with self.client.get("/static/terrain/"+name+".bin") as res:
                 self.assertEqual(len(res.data),512*512*2)
+        with self.client.get("/static/terrain/north.bin") as res:
+            self.assertEqual(len(res.data),768*640*2)
+
+    def test_trip_match(self):
+        preferences = dict(month=7, ability=2, interests=["Glaciers"], notes="K2 base camp")
+        result = self.client.post("/api/design", json=preferences).json
+        self.assertEqual(result["results"][0]["slug"], "k2-base-camp")
+        self.assertNotIn("gondogoro-la", [j["slug"] for j in result["results"]])
+        preferences.update(ability=0, month=4)
+        gentle = self.client.post("/api/design", json=preferences).json
+        self.assertEqual([j["slug"] for j in gentle["results"]], ["hunza-rakaposhi"])
+        preferences.update(month=1)
+        self.assertTrue(self.client.post("/api/design", json=preferences).json["winter"])
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM enquiries").fetchone()[0],0)
+
+    def test_trip_match_validation(self):
+        prefs = dict(month=0, ability=1, interests=["Culture"])
+        for invalid in (dict(month=True),dict(month=13),dict(ability=-1),dict(notes=4),
+                        dict(interests=["invalid"]),dict(interests=[])):
+            self.assertEqual(self.client.post("/api/design", json=prefs|invalid).status_code,400)
+
+    def test_route_map(self):
+        response = self.client.get("/map")
+        self.assertIn('id="route-select"',response.text)
+        for journey in JOURNEYS:
+            self.assertIn('value="'+journey["slug"]+'"',response.text)
+            page = self.client.get("/journeys/"+journey["slug"])
+            self.assertIn('/map?route='+journey["slug"],page.text)

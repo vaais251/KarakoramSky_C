@@ -12,7 +12,9 @@
  <link rel="preload" as="font" href="/static/vendor/manrope.woff2" type="font/woff2" crossorigin>
  {% if page=='home' %}<link rel="preload" as="image" href="/static/photos/cover.webp">{% endif %}
  <link rel="stylesheet" href="/static/style.css">
+ <link rel="stylesheet" href="/static/experience.css">
  <script type="module" src="/static/site.js"></script>
+ <script type="module" src="/static/experience.js"></script>
 </head>
 <body class="{{ page }}">
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
@@ -58,7 +60,7 @@
 {% endmacro %}
 {% macro steps_block() %}<section class="block wrap">{{ label("From first message to arrival") }}<h2>How it works</h2><div class="steps">{% for a,b in steps %}<div><b>0{{ loop.index }}</b><h3>{{ a }}</h3><p>{{ b }}</p></div>{% endfor %}</div></section>{% endmacro %}
 {% macro founder() %}
-<section class="block wrap split">{{ photo_img('trango') }}<div>{{ label("Our founder") }}<h2>Shahid Hussain</h2><h4>Founder and Tour Operator</h4><blockquote>“I started Karakoram Sky because the Karakoram deserves to be experienced properly — not rushed, not exaggerated, and not planned from a distance.”</blockquote><p>Shahid founded Karakoram Sky to give travellers a direct way to plan with someone who knows the valleys, seasons and people of Gilgit-Baltistan.</p>{% if page=='home' %}<a class="link" href="/about">Our story {{ icon('arrow') }}</a>{% else %}{{ whatsapp() }}{% endif %}</div></section>
+<section class="block wrap split founder">{{ photo_img('trango') }}<div>{{ label("A letter from our founder") }}<h2>Shahid Hussain</h2><h4>Founder and Tour Operator</h4><blockquote>“I started Karakoram Sky because the Karakoram deserves to be experienced properly — not rushed, not exaggerated, and not planned from a distance.<br><br>My goal is simple: when you travel with us, you should feel informed before you arrive, looked after on the road and trail, and connected to the real people and landscapes of Gilgit-Baltistan.<br><br>Tell us the journey you are dreaming of, and we will build it with you, step by step.”</blockquote>{% if page=='home' %}<a class="link" href="/about">Our story {{ icon('arrow') }}</a>{% else %}{{ whatsapp() }}{% endif %}</div></section>
 {% endmacro %}
 {% macro questions(entries) %}<div class="questions">{% for q,a in entries %}<details><summary>{{ q }}{{ icon('plus') }}</summary><p>{{ a }}</p></details>{% endfor %}</div>{% endmacro %}
 {% macro banner() %}
@@ -67,11 +69,18 @@
 <header id="top"><div class="wrap nav">
  {{ brand() }}
  <nav id="navigation" aria-label="Main navigation">
- {% for id,name in [('home','Home'),('journeys','Journeys'),('destinations','Destinations'),('travel-guide','Travel Guide'),('about','About Us')] %}
+ {% for id,name in [('home','Home'),('journeys','Journeys'),('map','3D Map'),('destinations','Destinations'),('travel-guide','Travel Guide'),('about','About Us')] %}
  <a href="{{ '/' if id=='home' else '/'+id }}" {% if page==id %}aria-current="page"{% endif %}>{{ name }}</a>
  {% endfor %}
- <a class="mobile" href="/contact">Contact</a><a class="mobile" href="/operators">Tour operators</a>
+ <a class="mobile" href="/designer">AI Trip Designer</a><a class="mobile" href="/contact">Contact</a><a class="mobile" href="/operators">Tour operators</a>
  </nav>
+ <div class="sound">
+  <button class="sound-toggle" aria-label="Mountain sounds" title="Mountain sounds" aria-expanded="false" aria-controls="sound-menu"><i></i><i></i><i></i><i></i><i></i></button>
+  <div id="sound-menu" hidden><strong>Mountain sounds</strong>
+   {% for id,name in [('ridge','Wind & birds'),('river','Alpine stream'),('fire','Campfire'),('off','Sound off')] %}<button data-sound="{{ id }}" aria-pressed="{{ 'true' if id=='off' else 'false' }}">{{ name }}</button>{% endfor %}
+   <label>Volume<input type="range" aria-label="Volume" min="0" max="100" value="32"></label><small role="status"></small>
+  </div>
+ </div>
  <a class="btn trip-cta" href="/plan">Plan My Trip {{ icon('up') }}</a>
  <button class="menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle menu"><span></span><span></span></button>
 </div></header>
@@ -80,7 +89,7 @@
 </main>
 <footer><div class="wrap">
 <div class="footgrid"><div>{{ brand() }}<p>Private treks and tailor-made journeys in Gilgit-Baltistan, Pakistan.</p><a class="link" href="{{ wa }}">{{ icon("whatsapp") }} +92 348 8018973</a></div>
-<div><h4>Explore</h4><a href="/journeys">All journeys</a><a href="/destinations">Destinations</a><a href="/travel-guide">Travel guide</a><a href="/plan">Tailor-made tours</a></div>
+<div><h4>Explore</h4><a href="/map">3D route map</a><a href="/designer">AI trip designer</a><a href="/journeys">All journeys</a><a href="/destinations">Destinations</a><a href="/travel-guide">Travel guide</a><a href="/plan">Tailor-made tours</a></div>
 <div><h4>Karakoram Sky</h4><a href="/about">Our story</a><a href="/operators">For tour operators</a><a href="/faq">FAQs</a><a href="/contact">Contact</a></div>
 <div><h4>Follow us</h4><a href="https://www.instagram.com/karakoramsky">Instagram ↗</a><a href="https://www.youtube.com/@karakoramsky">YouTube ↗</a><a href="https://www.tiktok.com/@karakoram.sky">TikTok ↗</a><a href="https://x.com/Karakoramsky">X ↗</a><a href="https://www.threads.com/@karakoramsky">Threads ↗</a></div></div>
 <div class="legal"><span>© {{ year }} Karakoram Sky</span><a href="/privacy">Privacy</a><a href="/terms">Booking terms</a><a href="/credits">Image & terrain credits</a></div>
